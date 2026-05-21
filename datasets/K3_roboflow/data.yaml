@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 10
+names: ['baju safety', 'glove', 'helm safety', 'manajer proyek', 'mask', 'person', 'sepatu safety', 'subkontraktor', 'supervisor lapangan', 'vest']
+
+roboflow:
+  workspace: training-confis
+  project: k3-ulh3f-ahsdr-7cklt
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/training-confis/k3-ulh3f-ahsdr-7cklt/dataset/1

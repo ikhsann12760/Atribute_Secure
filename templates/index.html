@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring K3 - YOLO v11</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        header {
+            background-color: #ff9800;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .container {
+            margin-top: 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 1000px;
+        }
+        .video-wrapper {
+            border: 5px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            background-color: #000;
+        }
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #333;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .badge-success { background-color: #4CAF50; }
+        .badge-warning { background-color: #ff9800; }
+        .badge-danger { background-color: #f44336; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SISTEM MONITORING ATRIBUT K3</h1>
+        <p>Real-time Detection using YOLO v26</p>
+    </header>
+
+    <div class="container">
+        <div class="video-wrapper">
+            <img src="{{ url_for('video_feed') }}" alt="Video Stream">
+        </div>
+
+        <div class="info">
+            <h3>Kategori Kelengkapan Atribut:</h3>
+            <p>
+                <span class="badge badge-success">SANGAT LENGKAP</span> : Menggunakan semua atribut (Helm, Rompi, Sarung Tangan, Sepatu)<br>
+                <span class="badge badge-warning">CUKUP LENGKAP</span> : Menggunakan beberapa atribut utama (Helm dan Rompi)<br>
+                <span class="badge badge-danger">TIDAK LENGKAP</span> : Hanya menggunakan 1 atribut atau tidak sama sekali
+            </p>
+            <hr style="border: 0.5px solid #555;">
+            <p style="font-size: 0.9em; color: #bbb;">Atribut yang diawasi: Helm Safety, Rompi/Baju Safety, Sarung Tangan, Sepatu Safety, dan Masker.</p>
+        </div>
+    </div>
+</body>
+</html>

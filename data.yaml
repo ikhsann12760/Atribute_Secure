@@ -1,0 +1,18 @@
+# Konfigurasi Dataset K3 - Roboflow Export
+path: ./datasets/K3_roboflow
+train: train/images
+val: valid/images
+test: test/images
+
+# Daftar Kelas sesuai Roboflow
+names:
+  0: baju safety
+  1: glove
+  2: helm safety
+  3: manajer proyek
+  4: mask
+  5: person
+  6: sepatu safety
+  7: subkontraktor
+  8: supervisor lapangan
+  9: vest

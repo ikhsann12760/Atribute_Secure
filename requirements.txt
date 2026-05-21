@@ -1,0 +1,8 @@
+ultralytics
+flask
+opencv-python
+Pillow
+torch
+torchvision
+scipy
+python-dotenv
