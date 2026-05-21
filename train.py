@@ -16,15 +16,18 @@ def train_model():
 
     # 3. Mulai Pelatihan
     model.train(
-        data=str(DATA_YAML_PATH),   # Gunakan path dinamis ke data.yaml
-        epochs=100,         # Tingkatkan ke 100 agar lebih akurat
-        imgsz=640,          
-        batch=4,            # Tingkatkan batch jika RAM cukup
+        data=str(DATA_YAML_PATH),   
+        epochs=100,         # DISARANKAN: Tingkatkan ke 200-300 jika akurasi masih rendah
+        imgsz=640,          # DISARANKAN: Gunakan 800 jika objek kecil (seperti masker/sarung tangan) sulit terdeteksi
+        batch=4,            
         name='k3_detection',
         project=str(RUNS_DIR), 
         exist_ok=True,
-        patience=20,        # Berhenti jika tidak ada kemajuan dalam 20 epoch
-        save=True
+        patience=20,        
+        save=True,
+        lr0=0.01,           # Learning rate awal
+        optimizer='auto',   # Biarkan YOLO memilih optimizer terbaik (AdamW/SGD)
+        augment=True        # Pastikan augmentasi data aktif
     )
 
 if __name__ == "__main__":

@@ -6,12 +6,19 @@ import time
 from ultralytics import YOLO
 from config import MODEL_PATH
 
+from collections import deque
+
 app = Flask(__name__)
 
 # Global variables for shared camera access
 camera = None
 output_frame = None
 lock = threading.Lock()
+
+# Buffer untuk menstabilkan status (Smoothing)
+# Menyimpan hasil deteksi 10 frame terakhir
+status_buffer = deque(maxlen=10)
+attribute_counts_buffer = deque(maxlen=10)
 
 # Load Model YOLO
 model_path = str(MODEL_PATH)
@@ -45,8 +52,8 @@ def process_camera():
         if not success:
             continue
         
-        # Lakukan Deteksi YOLO
-        results = model(frame, stream=True, conf=0.10)
+        # Lakukan Deteksi YOLO (Tingkatkan conf ke 0.25 untuk akurasi lebih baik)
+        results = model(frame, stream=True, conf=0.25)
         
         # Inisialisasi variabel untuk frame ini
         has_helmet = False
@@ -55,7 +62,6 @@ def process_camera():
         has_shoes = False
         has_mask = False
         found_person = False
-        detected_labels = []
         
         annotated_frame = frame.copy()
         
@@ -64,7 +70,6 @@ def process_camera():
                 cls = int(box.cls[0])
                 label = model.names[cls].lower()
                 conf = float(box.conf[0])
-                detected_labels.append(f"{label} ({conf:.2f})")
                 x1, y1, x2, y2 = map(int, box.xyxy[0])
                 
                 # Logika pengecekan atribut
@@ -94,25 +99,36 @@ def process_camera():
                 cv2.putText(annotated_frame, f"{label} {conf:.2f}", (x1, y1-10), 
                             cv2.FONT_HERSHEY_SIMPLEX, 0.5, color_bbox, 1)
 
-        # Hitung jumlah atribut
-        attributes = [has_helmet, has_vest, has_gloves, has_shoes, has_mask]
-        total_attributes = sum(attributes)
-
+        # Hitung jumlah atribut di frame ini
+        current_attributes = [has_helmet, has_vest, has_gloves, has_shoes, has_mask]
+        total_attributes = sum(current_attributes)
+        
+        # Simpan ke buffer untuk smoothing
         if found_person:
-            if total_attributes >= 4:
+            attribute_counts_buffer.append(total_attributes)
+            # Ambil rata-rata jumlah atribut dari 10 frame terakhir
+            avg_attributes = sum(attribute_counts_buffer) / len(attribute_counts_buffer)
+            
+            # Logika status berdasarkan rata-rata (Smoothing)
+            if avg_attributes >= 3.5: # Toleransi jika terkadang 1 atribut hilang sekejap
                 status = "SANGAT LENGKAP"
                 color_status = (0, 255, 0)
-            elif has_helmet and has_vest:
+            elif (has_helmet or any('helm' in str(status_buffer) for _ in range(1))) and \
+                 (has_vest or any('vest' in str(status_buffer) for _ in range(1))):
                 status = "CUKUP LENGKAP"
                 color_status = (0, 165, 255)
             else:
                 status = "TIDAK LENGKAP"
                 color_status = (0, 0, 255)
+            
+            status_buffer.append(status)
 
             cv2.rectangle(annotated_frame, (0, 0), (480, 60), (0, 0, 0), -1)
             cv2.putText(annotated_frame, f"STATUS: {status}", (10, 40), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, color_status, 2)
         else:
+            attribute_counts_buffer.clear()
+            status_buffer.clear()
             cv2.rectangle(annotated_frame, (0, 0), (280, 60), (0, 0, 0), -1)
             cv2.putText(annotated_frame, "MENCARI PEKERJA...", (10, 40), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
